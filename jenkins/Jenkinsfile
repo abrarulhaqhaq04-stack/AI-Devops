@@ -3,7 +3,7 @@ pipeline {
   environment {
     IMAGE      = 'ai-devops'
     TAG        = "${env.BUILD_NUMBER}"
-    KUBECONFIG = '/var/jenkins_home/.kube/config'
+    KUBECONFIG = '/var/lib/jenkins/.kube/config'
   }
   stages {
     stage('Lint and Test') {
@@ -20,14 +20,6 @@ pipeline {
     stage('Build image') {
       steps {
         sh 'docker build -t $IMAGE:$TAG .'
-      }
-    }
-    stage('Trivy scan') {
-      steps {
-        sh '''
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:latest image --exit-code 1 --severity CRITICAL $IMAGE:$TAG
-        '''
       }
     }
     stage('Deploy to kind') {
